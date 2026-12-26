@@ -50,18 +50,25 @@
 
   # Mod+Return runs footclient, which needs the server socket.
   programs.foot.enable = true;
-  systemd.packages = [
-    config.programs.foot.package
-    pkgs.kdePackages.kwallet-pam
-  ];
+  systemd.packages = [ config.programs.foot.package ];
   systemd.user.sockets.foot-server.wantedBy = [ "graphical-session.target" ];
 
   # KWallet, unlocked with the login password. greetd checks passwords through
   # the login PAM service, so the rule goes there.
   security.pam.services.login.kwallet.enable = true;
-  # Passes the session environment to ksecretd once Umbriel is up. Its
-  # autostart entry tells systemd to skip it, so the unit has to be enabled.
-  systemd.user.services.plasma-kwallet-pam.wantedBy = [ "graphical-session.target" ];
+  # The PAM module starts ksecretd, which then waits for the session
+  # environment before it unlocks the wallet. Plasma sends it from a unit that
+  # kwallet-pam keeps in share/, where systemd.packages does not look, so this
+  # is a copy of that unit.
+  systemd.user.services.kwallet-pam-init = {
+    description = "Unlock KWallet with the login password";
+    wantedBy = [ "graphical-session.target" ];
+    partOf = [ "graphical-session.target" ];
+    serviceConfig = {
+      ExecStart = "${pkgs.kdePackages.kwallet-pam}/libexec/pam_kwallet_init";
+      Slice = "background.slice";
+    };
+  };
 
   # Luciole is the file manager, and its portal draws the file dialogs.
   # Umbriel's portal config picks it for the file chooser once it is installed.
