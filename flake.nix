@@ -1,31 +1,15 @@
 {
   description = "NixOS configuration";
 
-  inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    home-manager.url = "github:nix-community/home-manager";
-    home-manager.inputs.nixpkgs.follows = "nixpkgs";
-  };
+  inputs.nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
 
   outputs =
-    { nixpkgs, home-manager, ... }:
+    { nixpkgs, ... }:
     {
-      nixosConfigurations = {
-        MM-2103 = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          modules = [
-            ./configuration.nix
-            home-manager.nixosModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.users.mm-2103 = ./home.nix;
-
-              # Enable automatic backup of conflicting files
-              home-manager.backupFileExtension = "hm-backup";
-            }
-          ];
-        };
+      nixosConfigurations."MM-2103-Laptop" = nixpkgs.lib.nixosSystem {
+        modules = [ ./hosts/laptop ];
       };
+
+      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree;
     };
 }
