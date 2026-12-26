@@ -1,3 +1,5 @@
+{ pkgs, ... }:
+
 let
   btrfsOptions = [
     "compress=zstd:1"
@@ -15,6 +17,11 @@ in
   ];
 
   networking.hostName = "MM-2103-Laptop";
+
+  # The newest kernel instead of the LTS one NixOS picks by default. When the
+  # NVIDIA driver does not support a new kernel yet, nixpkgs marks it broken
+  # and the rebuild stops with an error before anything changes.
+  boot.kernelPackages = pkgs.linuxPackages_latest;
 
   # nixos-generate-config only records the subvolume, so the rest is added here.
   fileSystems."/".options = btrfsOptions;
