@@ -86,5 +86,7 @@
     udiskie
     playerctl
     jq
+
+    wl-clipboard
   ];
 }
