@@ -50,8 +50,18 @@
 
   # Mod+Return runs footclient, which needs the server socket.
   programs.foot.enable = true;
-  systemd.packages = [ config.programs.foot.package ];
+  systemd.packages = [
+    config.programs.foot.package
+    pkgs.kdePackages.kwallet-pam
+  ];
   systemd.user.sockets.foot-server.wantedBy = [ "graphical-session.target" ];
+
+  # KWallet, unlocked with the login password. greetd checks passwords through
+  # the login PAM service, so the rule goes there.
+  security.pam.services.login.kwallet.enable = true;
+  # Passes the session environment to ksecretd once Umbriel is up. Its
+  # autostart entry tells systemd to skip it, so the unit has to be enabled.
+  systemd.user.services.plasma-kwallet-pam.wantedBy = [ "graphical-session.target" ];
 
   # Luciole is the file manager, and its portal draws the file dialogs.
   # Umbriel's portal config picks it for the file chooser once it is installed.
@@ -66,6 +76,11 @@
     kdePackages.breeze
     kdePackages.breeze-icons
     kdePackages.breeze-gtk
+
+    # ksecretd also serves the Secret Service, where Proton VPN, Signal and
+    # the other apps keep their logins.
+    kdePackages.kwallet
+    kdePackages.kwalletmanager
 
     # Called by the Umbriel config: autostart, the media keys and bar-peek.sh.
     udiskie
